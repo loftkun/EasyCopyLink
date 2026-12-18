@@ -4,6 +4,8 @@
 
 This is chrome extension that allows you to copy page link from right-click menu to clipboard in various formats.
 
+It always copies the link of the page you are viewing (the page title and the page URL). Even when you right-click on a link, an image, or selected text, it copies the current page, not the individual link target.
+
 It works with Edge as well as Chrome.
 
 ## install
