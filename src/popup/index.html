@@ -10,43 +10,93 @@
 </head>
 
 <body>
-    <fieldset>
-        <legend>Formats</legend>
+    <header class="app-header">
+        <img src="../icon/128.png" alt="" width="32" height="32" />
+        <div class="app-title">
+            <span class="app-name">EasyCopyLink</span>
+            <span class="app-version">v1.4</span>
+        </div>
+    </header>
 
-        <div>
-            <input type="checkbox" id="chkTitle" name="chkTitle" />
-            <label for="chkTitle">Title</label>
-        </div>
-        <div>
-            <input type="checkbox" id="chkURL" name="chkURL" />
-            <label for="chkURL">URL</label>
-        </div>
-        <div>
-            <input type="checkbox" id="chkTitleURL" name="chkTitleURL" />
-            <label for="chkTitleURL">Title URL</label>
-        </div>
-        <div>
-            <input type="checkbox" id="chkHTML" name="chkHTML" />
-            <label for="chkHTML">HTML</label>
-        </div>
-        <div>
-            <input type="checkbox" id="chkMarkdown" name="chkMarkdown" />
-            <label for="chkMarkdown">Markdown</label>
-        </div>
-        <div>
-            <input type="checkbox" id="chkRichText" name="chkRichText" />
-            <label for="chkRichText">RichText</label>
-        </div>
-    </fieldset>
-    <fieldset>
-        <legend>Links</legend>
-        <ul>
-            <li><a href="https://chrome.google.com/webstore/detail/easycopylink/bgilfgebpgfenjmenobinigndpommjke">Chrome Web Store</a></li>
-            <li><a href="https://github.com/loftkun/EasyCopyLink">GitHub</a></li>
-            <li><a href="https://twitter.com/loftkun">Author's X ( @loftkun )</a></li>
-        </ul>
-    </fieldset>
+    <section>
+        <h2 id="formatsHeading">Formats</h2>
+        <label class="row">
+            <span class="row-name">Title</span>
+            <span class="switch"><input type="checkbox" id="chkTitle" /><span class="track"></span></span>
+        </label>
+        <label class="row">
+            <span class="row-name">URL</span>
+            <span class="switch"><input type="checkbox" id="chkURL" /><span class="track"></span></span>
+        </label>
+        <label class="row">
+            <span class="row-name">Title URL</span>
+            <span class="switch"><input type="checkbox" id="chkTitleURL" /><span class="track"></span></span>
+        </label>
+    </section>
 
+    <section>
+        <label class="row group-head">
+            <span class="row-name">HTML</span>
+            <span class="switch"><input type="checkbox" id="chkHTML" /><span class="track"></span></span>
+        </label>
+        <label class="row sub">
+            <span class="row-name esc-master-label">Escape</span>
+            <span class="switch"><input type="checkbox" id="escHtml" /><span class="track"></span></span>
+        </label>
+        <div id="htmlEscapeChildren">
+            <label class="row sub2">
+                <span class="row-name"><code>&amp; &lt; &gt;</code></span>
+                <span class="switch"><input type="checkbox" id="escHtmlStruct" /><span class="track"></span></span>
+            </label>
+            <label class="row sub2">
+                <span class="row-name"><code>" '</code></span>
+                <span class="switch"><input type="checkbox" id="escHtmlQuotes" /><span class="track"></span></span>
+            </label>
+        </div>
+    </section>
+
+    <section>
+        <label class="row group-head">
+            <span class="row-name">Markdown</span>
+            <span class="switch"><input type="checkbox" id="chkMarkdown" /><span class="track"></span></span>
+        </label>
+        <label class="row sub">
+            <span class="row-name esc-master-label">Escape</span>
+            <span class="switch"><input type="checkbox" id="escMd" /><span class="track"></span></span>
+        </label>
+        <div id="mdEscapeChildren">
+            <p class="group-caption" id="mdTitleCaption">Title</p>
+            <label class="row sub2">
+                <span class="row-name"><code>[ ]</code></span>
+                <span class="switch"><input type="checkbox" id="escMdBrackets" /><span class="track"></span></span>
+            </label>
+            <label class="row sub2">
+                <span class="row-name"><code>* _ `</code></span>
+                <span class="switch"><input type="checkbox" id="escMdSymbols" /><span class="track"></span></span>
+            </label>
+            <p class="group-caption">URL</p>
+            <label class="row sub2">
+                <span class="row-name"><code>( )</code></span>
+                <span class="switch"><input type="checkbox" id="escMdUrlParens" /><span class="track"></span></span>
+            </label>
+        </div>
+    </section>
+
+    <section>
+        <label class="row">
+            <span class="row-name">RichText</span>
+            <span class="switch"><input type="checkbox" id="chkRichText" /><span class="track"></span></span>
+        </label>
+        <p class="rich-note" id="richTextNote">Uses the HTML escape settings</p>
+    </section>
+
+    <footer class="links">
+        <a href="https://chromewebstore.google.com/detail/easycopylink/bgilfgebpgfenjmenobinigndpommjke">Chrome Web Store</a>
+        <span class="sep">·</span>
+        <a href="https://github.com/loftkun/EasyCopyLink">GitHub</a>
+        <span class="sep">·</span>
+        <a href="https://twitter.com/loftkun" id="authorLink">Author's X (@loftkun)</a>
+    </footer>
 </body>
 
 </html>

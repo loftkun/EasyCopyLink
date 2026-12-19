@@ -7,5 +7,26 @@
     },
     "notification": {
         "message": "特殊なページ ( chrome:// や Chromeウェブストア など) では利用できません。"
+    },
+    "escapeOn": {
+        "message": "エスケープあり"
+    },
+    "escapeOff": {
+        "message": "エスケープなし"
+    },
+    "formatsHeading": {
+        "message": "形式"
+    },
+    "escapeTag": {
+        "message": "エスケープ"
+    },
+    "groupTitle": {
+        "message": "タイトル"
+    },
+    "richTextNote": {
+        "message": "HTML のエスケープ設定が適用されます"
+    },
+    "authorX": {
+        "message": "作者の X (@loftkun)"
     }
 }

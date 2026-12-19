@@ -1,0 +1,153 @@
+// Pure formatting logic for EasyCopyLink.
+// No chrome.* APIs here, so this file can be unit-tested with plain Node.js.
+
+// Escape settings, organized as a hierarchy per format:
+//   Markdown (escMd master)
+//     title: escMdBrackets ([ ]), escMdSymbols (* _ `)
+//     url:   escMdUrlParens (( ))
+//   HTML (escHtml master)
+//     escHtmlStruct (& < >), escHtmlQuotes (" ')
+// A child only takes effect while its master is on. For backward
+// compatibility with v1.3 and earlier, every setting defaults to OFF:
+// output is byte-identical to the old versions unless the user opts in.
+export const escapeKeys = [
+  "escMd",
+  "escMdBrackets",
+  "escMdSymbols",
+  "escMdUrlParens",
+  "escHtml",
+  "escHtmlStruct",
+  "escHtmlQuotes",
+];
+
+export function normalizeTitle(title) {
+  return String(title ?? "").replace(/\s+/g, " ").trim();
+}
+
+// struct: & < > (breaks the HTML structure when left raw)
+// quotes: " ' (only strictly required inside the href attribute)
+export function escapeHtml(value, options = {}) {
+  let out = String(value);
+  if (options.struct) {
+    out = out
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+  if (options.quotes) {
+    out = out.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  return out;
+}
+
+// brackets: \ [ ] (break the Markdown link syntax when left raw)
+// symbols: ` * _ (do not break the link, but renderers may reinterpret
+// them as markup inside the link text)
+export function escapeMarkdownText(value, options = {}) {
+  let out = String(value);
+  if (options.brackets) {
+    out = out.replace(/\\/g, "\\\\").replace(/\[/g, "\\[").replace(/\]/g, "\\]");
+  }
+  if (options.symbols) {
+    out = out.replace(/([`*_])/g, "\\$1");
+  }
+  return out;
+}
+
+export function markdownUrl(url, options = {}) {
+  const raw = String(url);
+  if (!options.parens) {
+    return raw;
+  }
+  // Spaces or angle brackets cannot appear in a bare Markdown destination.
+  if (/[\s<>]/.test(raw)) {
+    return "<" + raw.replace(/>/g, "%3E") + ">";
+  }
+  return raw.replace(/\(/g, "%28").replace(/\)/g, "%29");
+}
+
+function htmlAnchor(title, url, options) {
+  const htmlOpts = {
+    struct: options.escHtmlStruct,
+    quotes: options.escHtmlQuotes,
+  };
+  return (
+    '<a href="' + escapeHtml(url, htmlOpts) + '">' + escapeHtml(title, htmlOpts) + "</a>"
+  );
+}
+
+// Returns { text, html } for the clipboard. html is null except for RichText.
+// options carries the escape settings (masters + children); omitted means
+// all off (legacy). A child takes effect only while its master is on.
+export function formatLink(formatKey, rawTitle, rawUrl, options = {}) {
+  const mdOn = !!options.escMd;
+  const htmlOn = !!options.escHtml;
+  const opts = {
+    escMdBrackets: mdOn && !!options.escMdBrackets,
+    escMdSymbols: mdOn && !!options.escMdSymbols,
+    escMdUrlParens: mdOn && !!options.escMdUrlParens,
+    escHtmlStruct: htmlOn && !!options.escHtmlStruct,
+    escHtmlQuotes: htmlOn && !!options.escHtmlQuotes,
+  };
+  const title = normalizeTitle(rawTitle);
+  const url = String(rawUrl ?? "");
+  switch (formatKey) {
+    case "chkTitle":
+      return { text: title, html: null };
+    case "chkURL":
+      return { text: url, html: null };
+    case "chkTitleURL":
+      return { text: title + "\n" + url, html: null };
+    case "chkHTML":
+      return { text: htmlAnchor(title, url, opts), html: null };
+    case "chkMarkdown":
+      return {
+        text:
+          "[" +
+          escapeMarkdownText(title, {
+            brackets: opts.escMdBrackets,
+            symbols: opts.escMdSymbols,
+          }) +
+          "](" +
+          markdownUrl(url, { parens: opts.escMdUrlParens }) +
+          ")",
+        html: null,
+      };
+    case "chkRichText":
+      return { text: title, html: htmlAnchor(title, url, opts) };
+    default:
+      return { text: null, html: null };
+  }
+}
+
+export const menuDefinition = [
+  { key: "chkTitle", title: "Title" },
+  { key: "chkURL", title: "URL" },
+  { key: "chkTitleURL", title: "Title URL" },
+  { key: "chkHTML", title: "HTML" },
+  { key: "chkMarkdown", title: "Markdown" },
+  { key: "chkRichText", title: "RichText" },
+];
+
+// Menu titles for HTML / Markdown show the current escape state, so the
+// user can see which behaviour a click will produce before choosing it.
+// labels carries the localized words ({ on, off }); the background passes
+// chrome.i18n.getMessage("escapeOn" / "escapeOff") so the menu follows
+// the browser UI language. The default below is the Japanese wording.
+export function menuTitle(key, settings = {}, labels = {}) {
+  const onLabel = labels.on ?? "エスケープあり";
+  const offLabel = labels.off ?? "エスケープなし";
+  const def = menuDefinition.find((d) => d.key === key);
+  if (!def) return key;
+  if (key === "chkMarkdown") {
+    const on =
+      settings.escMd &&
+      (settings.escMdBrackets || settings.escMdSymbols || settings.escMdUrlParens);
+    return def.title + " " + (on ? onLabel : offLabel);
+  }
+  if (key === "chkHTML") {
+    const on = settings.escHtml && (settings.escHtmlStruct || settings.escHtmlQuotes);
+    return def.title + " " + (on ? onLabel : offLabel);
+  }
+  return def.title;
+}

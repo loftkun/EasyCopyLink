@@ -7,5 +7,26 @@
     },
     "notification": {
         "message": "This extension does not work on special pages (such as chrome:// or Chrome Web Store) due to the functional limitations of the Chrome extension API"
+    },
+    "escapeOn": {
+        "message": "Escape on"
+    },
+    "escapeOff": {
+        "message": "Escape off"
+    },
+    "formatsHeading": {
+        "message": "Formats"
+    },
+    "escapeTag": {
+        "message": "Escape"
+    },
+    "groupTitle": {
+        "message": "Title"
+    },
+    "richTextNote": {
+        "message": "Uses the HTML escape settings"
+    },
+    "authorX": {
+        "message": "Author's X (@loftkun)"
     }
 }
