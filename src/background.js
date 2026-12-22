@@ -49,10 +49,12 @@ function onExecuteScriptError(err) {
   });
 }
 
+let copiedBadgeTimer;
 function showCopiedBadge() {
+  clearTimeout(copiedBadgeTimer);
   chrome.action.setBadgeBackgroundColor({ color: "#FF2E93" });
   chrome.action.setBadgeText({ text: "✓" });
-  setTimeout(() => chrome.action.setBadgeText({ text: "" }), 1200);
+  copiedBadgeTimer = setTimeout(() => chrome.action.setBadgeText({ text: "" }), 1200);
 }
 
 // B3 fix: serialize context-menu rebuilds so that rapid popup changes
