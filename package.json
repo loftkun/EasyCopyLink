@@ -1,1 +1,1 @@
-{"name":"easycopylink","private":true,"scripts":{"pack":"cd src && zip -r ../easycopylink-1.4.zip . -x '*.DS_Store*'","test":"node --test test/format.test.js"},"type":"module","version":"1.4.0"}
+{"name":"easycopylink","private":true,"scripts":{"pack":"cd src && zip -r ../easycopylink-1.4.zip . -x '*.DS_Store*'","test":"node --test test/*.test.js"},"type":"module","version":"1.4.0"}
