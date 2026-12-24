@@ -2,7 +2,7 @@
 
 ## overview
 
-This is a Chrome extension that allows you to copy a page link from the right-click menu to the clipboard in various formats.
+This is a Chrome extension that allows you to copy a page link to the clipboard in various formats, from the right-click menu or from a popup.
 
 It always copies the link of the page you are viewing (the page title and the page URL). Even when you right-click on a link, an image, or selected text, it copies the current page, not the individual link target.
 
@@ -28,15 +28,19 @@ The formats that paste as links (HTML / Markdown / RichText):
 
 ![](img/03.png)
 
-Settings. You can turn each format on or off, so only the formats you use appear in the right-click menu:
+The popup. The Copy tab copies with one click, and the Settings tab manages all formats in one list:
 
 ![](img/04.png)
 
-The settings popup follows your browser language (English / Japanese).
+Feature list:
+
+![](img/05.png)
+
+The popup follows your browser language (English / Japanese).
 
 ## available formats
 
-The available formats that can be copied are as follows:
+The built-in formats that can be copied are as follows:
 
 - Title
 - URL
@@ -46,6 +50,22 @@ The available formats that can be copied are as follows:
 - RichText
 
 "RichText" is a text with a link that can be clicked on to open in a browser, making it useful for pasting into chat rooms such as Slack.
+
+## one list for all formats
+
+The built-in formats and your custom formats are managed together in one list in the Settings tab of the popup. You can turn each format on or off and reorder the list. The right-click menu, the Copy tab, and the choices for the keyboard shortcut all follow the same order.
+
+Each built-in format shows the syntax it is built from (for example `[{title}]({url})` for Markdown). That syntax can also be used as the starting point for a custom format of your own.
+
+## popup and keyboard shortcut
+
+Clicking the toolbar icon opens a popup with two tabs. The Copy tab copies in the format you click. The Settings tab holds the format list and the other settings.
+
+You can also copy with a keyboard shortcut, using one format you choose in the settings. The key itself is assigned on the browser's shortcut settings page ( `chrome://extensions/shortcuts` ).
+
+## custom formats
+
+You can define up to 3 custom formats as templates that insert the title and the URL with `{title}` and `{url}`. Presets are available to start from (Scrapbox, one-line, tab-separated, org-mode, reStructuredText, and BBCode). A preview with a sample title and URL is shown while you edit.
 
 ## escaping (optional)
 
