@@ -121,17 +121,22 @@ export function formatLink(formatKey, rawTitle, rawUrl, options = {}) {
 }
 
 // ---- Custom formats (v1.5) ----
-// A custom format is { id, name, template, visible }. The template is a
-// plain string where {title} and {url} are substituted; there is no
-// other syntax, and the HTML / Markdown escape settings do not apply
-// (the template is the user's own intent). Slots are fixed so the
-// context menu stays short: at most MAX_CUSTOM_FORMATS entries.
+// A custom format is { id, name, template }. The template is a plain
+// string where {title} and {url} are substituted; there is no other
+// syntax, and the HTML / Markdown escape settings do not apply (the
+// template is the user's own intent). Slots are fixed so the context
+// menu stays short: at most MAX_CUSTOM_FORMATS entries. Since v1.6 the
+// on/off state and the display order of every format (built-in and
+// custom) live in the formatList setting; see buildFormatList below.
 export const MAX_CUSTOM_FORMATS = 3;
 
 export const customPresets = [
   { id: "scrapbox", template: "[{title} {url}]" },
   { id: "oneline", template: "{title} {url}" },
   { id: "tab", template: "{title}\t{url}" },
+  { id: "org", template: "[[{url}][{title}]]" },
+  { id: "rst", template: "`{title} <{url}>`_" },
+  { id: "bbcode", template: "[url={url}]{title}[/url]" },
 ];
 
 export function applyTemplate(template, rawTitle, rawUrl) {
@@ -184,4 +189,50 @@ export function menuTitle(key, settings = {}, labels = {}) {
     return def.title + " " + (on ? onLabel : offLabel);
   }
   return def.title;
+}
+
+// ---- Unified format list (v1.6) ----
+// Every format is an entry in one ordered list. Built-ins are
+// read-only entries whose syntax is shown in the popup so users can
+// base custom formats on them; custom formats are editable entries.
+// builtinSyntax holds the template each built-in is built from, in
+// the same {title} / {url} notation custom formats use. RichText is
+// the exception: it writes two clipboard flavours, so it has no single
+// template (null here) and is shown as reference code instead.
+export const builtinSyntax = {
+  chkTitle: "{title}",
+  chkURL: "{url}",
+  chkTitleURL: "{title}\n{url}",
+  chkHTML: '<a href="{url}">{title}</a>',
+  chkMarkdown: "[{title}]({url})",
+  chkRichText: null,
+};
+
+// Reference display for RichText: what a copy puts on the clipboard.
+export const richTextSyntax =
+  'text/html: <a href="{url}">{title}</a>\ntext/plain: {title}';
+
+// The template handed to a custom format when the user forks a
+// built-in's syntax. RichText forks into its HTML part.
+export function forkTemplate(formatKey) {
+  if (formatKey === "chkRichText") return builtinSyntax.chkHTML;
+  return builtinSyntax[formatKey] ?? null;
+}
+
+// Builds the v1.6 formatList (order + on/off for every format) from
+// pre-v1.6 settings: built-ins in their fixed order with their chk*
+// values, then the defined custom formats in slot order with their
+// visible flags. Used for the onInstalled migration and as a fallback
+// wherever formatList has not been stored yet.
+export function buildFormatList(settings = {}) {
+  const list = menuDefinition.map((def) => ({
+    id: def.key,
+    visible: settings[def.key] ?? true,
+  }));
+  for (let custom of settings.customFormats ?? []) {
+    if (isCustomDefined(custom)) {
+      list.push({ id: custom.id, visible: custom.visible ?? true });
+    }
+  }
+  return list;
 }

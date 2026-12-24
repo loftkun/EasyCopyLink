@@ -5,6 +5,7 @@ import {
   menuDefinition,
   escapeKeys,
   menuTitle,
+  buildFormatList,
 } from "./format.js";
 
 // Runs inside the target page via chrome.scripting.executeScript.
@@ -70,6 +71,7 @@ const allSettingKeys = () => [
   ...escapeKeys,
   "customFormats",
   "primaryFormat",
+  "formatList",
 ];
 
 // One copy path for the context menu, the keyboard shortcut and the
@@ -110,21 +112,15 @@ const updateContextMenus = async () => {
         on: chrome.i18n.getMessage("escapeOn"),
         off: chrome.i18n.getMessage("escapeOff"),
       };
-      for (let def of menuDefinition) {
-        if (settings[def.key]) {
-          try {
-            await chrome.contextMenus.create({
-              id: def.key,
-              title: menuTitle(def.key, settings, escapeLabels),
-              contexts: ["all"],
-            });
-          } catch (e) {
-            console.warn("contextMenus.create failed:", def.key, e);
-          }
-        }
-      }
-      for (let custom of settings.customFormats ?? []) {
-        if (custom.visible && isCustomDefined(custom)) {
+      // v1.6: the menu follows the unified format list (order and
+      // on/off in one place). Falls back to a list built from the
+      // legacy settings when formatList has not been stored yet.
+      const list = settings.formatList ?? buildFormatList(settings);
+      for (let entry of list) {
+        if (!entry.visible) continue;
+        if (String(entry.id).startsWith("custom")) {
+          const custom = (settings.customFormats ?? []).find((c) => c.id === entry.id);
+          if (!isCustomDefined(custom)) continue;
           try {
             await chrome.contextMenus.create({
               id: custom.id,
@@ -133,6 +129,18 @@ const updateContextMenus = async () => {
             });
           } catch (e) {
             console.warn("contextMenus.create failed:", custom.id, e);
+          }
+        } else {
+          const def = menuDefinition.find((d) => d.key === entry.id);
+          if (!def) continue;
+          try {
+            await chrome.contextMenus.create({
+              id: def.key,
+              title: menuTitle(def.key, settings, escapeLabels),
+              contexts: ["all"],
+            });
+          } catch (e) {
+            console.warn("contextMenus.create failed:", def.key, e);
           }
         }
       }
@@ -184,6 +192,18 @@ const onInstalled = async (details) => {
   }
   if (Object.keys(missing).length > 0) {
     await chrome.storage.sync.set(missing);
+  }
+  // v1.6 migration: build the unified format list from the settings
+  // as they now stand (saved values plus the defaults just filled in),
+  // so the user's order and on/off choices carry over unchanged. Runs
+  // only while formatList has never been stored.
+  const fl = await chrome.storage.sync.get("formatList");
+  if (fl.formatList === undefined) {
+    const now = await chrome.storage.sync.get([
+      ...menuDefinition.map((def) => def.key),
+      "customFormats",
+    ]);
+    await chrome.storage.sync.set({ formatList: buildFormatList(now) });
   }
   await updateContextMenus();
 };

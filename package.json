@@ -2,9 +2,9 @@
   "name": "easycopylink",
   "private": true,
   "scripts": {
-    "pack": "cd src && zip -r ../easycopylink-1.5.zip . -x '*.DS_Store*'",
+    "pack": "cd src && zip -r ../easycopylink-1.6.zip . -x '*.DS_Store*'",
     "test": "node --test test/*.test.js"
   },
   "type": "module",
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

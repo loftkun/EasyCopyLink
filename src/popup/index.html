@@ -14,7 +14,7 @@
         <img src="../icon/128.png" alt="" width="32" height="32" />
         <div class="app-title">
             <span class="app-name">EasyCopyLink</span>
-            <span class="app-version">v1.5</span>
+            <span class="app-version">v1.6</span>
         </div>
     </header>
 
@@ -25,6 +25,7 @@
 
     <div id="panelCopy" class="panel">
         <div id="copyList"></div>
+        <p class="note" id="copyEmpty" hidden>No formats are shown. Turn formats on in the Settings tab.</p>
         <p class="copy-error" id="copyError" hidden></p>
     </div>
 
@@ -32,74 +33,9 @@
 
     <section>
         <h2 id="formatsHeading">Formats</h2>
-        <label class="row">
-            <span class="row-name">Title</span>
-            <span class="switch"><input type="checkbox" id="chkTitle" /><span class="track"></span></span>
-        </label>
-        <label class="row">
-            <span class="row-name">URL</span>
-            <span class="switch"><input type="checkbox" id="chkURL" /><span class="track"></span></span>
-        </label>
-        <label class="row">
-            <span class="row-name">Title URL</span>
-            <span class="switch"><input type="checkbox" id="chkTitleURL" /><span class="track"></span></span>
-        </label>
-    </section>
-
-    <section>
-        <label class="row group-head">
-            <span class="row-name">HTML</span>
-            <span class="switch"><input type="checkbox" id="chkHTML" /><span class="track"></span></span>
-        </label>
-        <label class="row sub">
-            <span class="row-name esc-master-label">Escape</span>
-            <span class="switch"><input type="checkbox" id="escHtml" /><span class="track"></span></span>
-        </label>
-        <div id="htmlEscapeChildren">
-            <label class="row sub2">
-                <span class="row-name"><code>&amp; &lt; &gt;</code></span>
-                <span class="switch"><input type="checkbox" id="escHtmlStruct" /><span class="track"></span></span>
-            </label>
-            <label class="row sub2">
-                <span class="row-name"><code>" '</code></span>
-                <span class="switch"><input type="checkbox" id="escHtmlQuotes" /><span class="track"></span></span>
-            </label>
-        </div>
-    </section>
-
-    <section>
-        <label class="row group-head">
-            <span class="row-name">Markdown</span>
-            <span class="switch"><input type="checkbox" id="chkMarkdown" /><span class="track"></span></span>
-        </label>
-        <label class="row sub">
-            <span class="row-name esc-master-label">Escape</span>
-            <span class="switch"><input type="checkbox" id="escMd" /><span class="track"></span></span>
-        </label>
-        <div id="mdEscapeChildren">
-            <p class="group-caption" id="mdTitleCaption">Title</p>
-            <label class="row sub2">
-                <span class="row-name"><code>[ ]</code></span>
-                <span class="switch"><input type="checkbox" id="escMdBrackets" /><span class="track"></span></span>
-            </label>
-            <label class="row sub2">
-                <span class="row-name"><code>* _ `</code></span>
-                <span class="switch"><input type="checkbox" id="escMdSymbols" /><span class="track"></span></span>
-            </label>
-            <p class="group-caption">URL</p>
-            <label class="row sub2">
-                <span class="row-name"><code>( )</code></span>
-                <span class="switch"><input type="checkbox" id="escMdUrlParens" /><span class="track"></span></span>
-            </label>
-        </div>
-    </section>
-
-    <section>
-        <label class="row">
-            <span class="row-name">RichText</span>
-            <span class="switch"><input type="checkbox" id="chkRichText" /><span class="track"></span></span>
-        </label>
-        <p class="rich-note" id="richTextNote">Uses the HTML escape settings</p>
+        <p class="note" id="customNote">{title} and {url} are inserted into the template. Escape settings do not apply</p>
+        <div id="formatRows"></div>
+        <div id="customSlotRows"></div>
     </section>
 
     <section>
@@ -115,12 +51,6 @@
         </div>
         <p class="note" id="shortcutNote">Change the assignment on the browser's settings page</p>
         <p class="note"><code class="url-chip">chrome://extensions/shortcuts</code></p>
-    </section>
-
-    <section>
-        <h2 id="customHeading">Custom formats</h2>
-        <p class="note" id="customNote">{title} and {url} are inserted into the template. Escape settings do not apply</p>
-        <div id="customEditors"></div>
     </section>
 
     <footer class="links">

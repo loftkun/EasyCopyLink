@@ -78,7 +78,7 @@ h2 {
   margin: 0 2px 6px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -323,6 +323,11 @@ h2 {
   padding: 2px 2px 4px;
 }
 
+#commandName {
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .key-chip {
   flex: none;
   padding: 2px 8px;
@@ -430,4 +435,106 @@ h2 {
 .clear-btn {
   margin-left: auto;
   color: var(--muted);
+}
+
+/* ---- Unified format list (v1.6) ---- */
+.fmt-row {
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fmt-row:last-child {
+  border-bottom: none;
+}
+
+.fmt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 2px 8px;
+}
+
+.fmt-name {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.fmt-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.order-btn {
+  padding: 2px 7px;
+  line-height: 1.2;
+}
+
+.order-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.order-btn:disabled:hover {
+  border-color: var(--border);
+}
+
+.fmt-slot {
+  padding-top: 8px;
+}
+
+.fmt-slot-title {
+  padding: 0 2px 2px 8px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.custom-editor {
+  padding: 0 2px;
+}
+
+.preset-select {
+  margin-top: 6px;
+}
+
+.syntax-area {
+  padding: 2px 2px 0 8px;
+}
+
+.link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.syntax-box {
+  margin-top: 5px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.syntax-code {
+  display: block;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+}
+
+.syntax-note {
+  margin: 5px 0 6px;
 }
