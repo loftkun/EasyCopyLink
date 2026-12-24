@@ -9,6 +9,7 @@ test("a second successful copy restarts the toolbar badge timer", async (t) => {
   globalThis.chrome = {
     runtime: { onInstalled: noopEvent, onStartup: noopEvent, onMessage: noopEvent },
     contextMenus: { onClicked: { addListener(fn) { click = fn; } } },
+    commands: { onCommand: noopEvent },
     storage: { sync: { async get() { return {}; } } },
     scripting: { async executeScript() { return [{ result: true }]; } },
     action: { setBadgeBackgroundColor() {}, setBadgeText({ text }) { badge.push(text); } },

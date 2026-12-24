@@ -7,6 +7,11 @@ import {
   markdownUrl,
   normalizeTitle,
   menuTitle,
+  applyTemplate,
+  formatCustom,
+  isCustomDefined,
+  customPresets,
+  MAX_CUSTOM_FORMATS,
 } from "../src/format.js";
 
 const T = "Example Title";
@@ -162,6 +167,38 @@ test("menu titles use the labels passed in (i18n)", () => {
 
 test("unknown format returns null text", () => {
   assert.equal(formatLink("chkNope", T, U).text, null);
+});
+
+test("custom format templates substitute title and url", () => {
+  assert.equal(applyTemplate("[{title} {url}]", T, U), "[Example Title https://example.com/page]");
+  assert.equal(applyTemplate("{title}\t{url}", T, U), "Example Title\thttps://example.com/page");
+  assert.equal(applyTemplate("{title} / {title}", T, U), "Example Title / Example Title");
+  // unknown placeholders are left as-is, and $ patterns in the title
+  // are not treated as replacement patterns
+  assert.equal(applyTemplate("{host} {title}", "a $& b", U), "{host} a $& b");
+  // title is normalized like the built-in formats
+  assert.equal(applyTemplate("{title}", "a\n  b", U), "a b");
+  assert.equal(applyTemplate("", T, U), "");
+});
+
+test("custom format resolution", () => {
+  const custom = { id: "custom1", name: "Scrapbox", template: "[{title} {url}]", visible: true };
+  assert.equal(isCustomDefined(custom), true);
+  assert.equal(isCustomDefined({ ...custom, template: "  " }), false);
+  assert.equal(isCustomDefined(undefined), false);
+  assert.equal(formatCustom(custom, T, U).text, "[Example Title https://example.com/page]");
+  assert.equal(formatCustom(custom, T, U).html, null);
+  assert.equal(formatCustom({ ...custom, template: "" }, T, U).text, null);
+  assert.equal(formatCustom(undefined, T, U).text, null);
+});
+
+test("custom presets are defined and use both placeholders", () => {
+  assert.ok(customPresets.length >= 3);
+  assert.ok(MAX_CUSTOM_FORMATS >= 1);
+  for (let preset of customPresets) {
+    assert.ok(preset.template.includes("{title}"), preset.id);
+    assert.ok(preset.template.includes("{url}"), preset.id);
+  }
 });
 
 test("escape helpers", () => {

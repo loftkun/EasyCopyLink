@@ -14,9 +14,21 @@
         <img src="../icon/128.png" alt="" width="32" height="32" />
         <div class="app-title">
             <span class="app-name">EasyCopyLink</span>
-            <span class="app-version">v1.4</span>
+            <span class="app-version">v1.5</span>
         </div>
     </header>
+
+    <nav class="tabs">
+        <button type="button" id="tabBtnCopy" class="tab-btn active">Copy</button>
+        <button type="button" id="tabBtnSettings" class="tab-btn">Settings</button>
+    </nav>
+
+    <div id="panelCopy" class="panel">
+        <div id="copyList"></div>
+        <p class="copy-error" id="copyError" hidden></p>
+    </div>
+
+    <div id="panelSettings" class="panel panel-settings" hidden>
 
     <section>
         <h2 id="formatsHeading">Formats</h2>
@@ -90,6 +102,27 @@
         <p class="rich-note" id="richTextNote">Uses the HTML escape settings</p>
     </section>
 
+    <section>
+        <h2 id="primaryHeading">Format for the keyboard shortcut</h2>
+        <select id="primaryFormat" class="select"></select>
+    </section>
+
+    <section>
+        <h2 id="shortcutHeading">Keyboard shortcut</h2>
+        <div class="shortcut-row">
+            <span id="commandName">Copy in the primary format</span>
+            <span class="key-chip" id="shortcutKey"></span>
+        </div>
+        <p class="note" id="shortcutNote">Change the assignment on the browser's settings page</p>
+        <p class="note"><code class="url-chip">chrome://extensions/shortcuts</code></p>
+    </section>
+
+    <section>
+        <h2 id="customHeading">Custom formats</h2>
+        <p class="note" id="customNote">{title} and {url} are inserted into the template. Escape settings do not apply</p>
+        <div id="customEditors"></div>
+    </section>
+
     <footer class="links">
         <a href="https://chromewebstore.google.com/detail/easycopylink/bgilfgebpgfenjmenobinigndpommjke">Chrome Web Store</a>
         <span class="sep">·</span>
@@ -97,6 +130,8 @@
         <span class="sep">·</span>
         <a href="https://twitter.com/loftkun" id="authorLink">Author's X (@loftkun)</a>
     </footer>
+
+    </div>
 </body>
 
 </html>

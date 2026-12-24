@@ -1,4 +1,11 @@
-import { formatLink, menuDefinition, escapeKeys, menuTitle } from "./format.js";
+import {
+  formatLink,
+  formatCustom,
+  isCustomDefined,
+  menuDefinition,
+  escapeKeys,
+  menuTitle,
+} from "./format.js";
 
 // Runs inside the target page via chrome.scripting.executeScript.
 // Returns true when the copy actually happened, false otherwise,
@@ -50,12 +57,39 @@ function onExecuteScriptError(err) {
 }
 
 let copiedBadgeTimer;
+
 function showCopiedBadge() {
   clearTimeout(copiedBadgeTimer);
   chrome.action.setBadgeBackgroundColor({ color: "#FF2E93" });
   chrome.action.setBadgeText({ text: "✓" });
   copiedBadgeTimer = setTimeout(() => chrome.action.setBadgeText({ text: "" }), 1200);
 }
+
+const allSettingKeys = () => [
+  ...menuDefinition.map((def) => def.key),
+  ...escapeKeys,
+  "customFormats",
+  "primaryFormat",
+];
+
+// One copy path for the context menu, the keyboard shortcut and the
+// popup's Copy tab. formatId is a built-in key (chkTitle, ...) or a
+// custom format id (custom1, ...). Returns true when the text reached
+// the clipboard.
+const performCopy = async (tab, formatId) => {
+  const settings = await chrome.storage.sync.get(allSettingKeys());
+  let result;
+  if (String(formatId).startsWith("custom")) {
+    const custom = (settings.customFormats ?? []).find((c) => c.id === formatId);
+    result = formatCustom(custom, tab.title, tab.url);
+  } else {
+    result = formatLink(formatId, tab.title, tab.url, settings);
+  }
+  if (result.text === null) return false;
+  await copyToClipboard(tab, result.text, result.html);
+  showCopiedBadge();
+  return true;
+};
 
 // B3 fix: serialize context-menu rebuilds so that rapid popup changes
 // cannot interleave removeAll()/create() and lose or duplicate items.
@@ -71,8 +105,7 @@ const updateContextMenus = async () => {
     do {
       rebuildQueued = false;
       await chrome.contextMenus.removeAll();
-      const allKeys = [...menuDefinition.map((def) => def.key), ...escapeKeys];
-      const settings = await chrome.storage.sync.get(allKeys);
+      const settings = await chrome.storage.sync.get(allSettingKeys());
       const escapeLabels = {
         on: chrome.i18n.getMessage("escapeOn"),
         off: chrome.i18n.getMessage("escapeOff"),
@@ -87,6 +120,19 @@ const updateContextMenus = async () => {
             });
           } catch (e) {
             console.warn("contextMenus.create failed:", def.key, e);
+          }
+        }
+      }
+      for (let custom of settings.customFormats ?? []) {
+        if (custom.visible && isCustomDefined(custom)) {
+          try {
+            await chrome.contextMenus.create({
+              id: custom.id,
+              title: custom.name || chrome.i18n.getMessage("customDefaultName"),
+              contexts: ["all"],
+            });
+          } catch (e) {
+            console.warn("contextMenus.create failed:", custom.id, e);
           }
         }
       }
@@ -127,6 +173,15 @@ const onInstalled = async (details) => {
   if (current.escHtml === undefined) {
     missing.escHtml = !!(current.escHtmlStruct || current.escHtmlQuotes);
   }
+  // v1.5 additions: custom formats and the primary format used by the
+  // keyboard shortcut. Same rule as the other keys: defaults only.
+  const extra = await chrome.storage.sync.get(["customFormats", "primaryFormat"]);
+  if (extra.customFormats === undefined) {
+    missing.customFormats = [];
+  }
+  if (extra.primaryFormat === undefined) {
+    missing.primaryFormat = "chkTitleURL";
+  }
   if (Object.keys(missing).length > 0) {
     await chrome.storage.sync.set(missing);
   }
@@ -138,20 +193,57 @@ chrome.runtime.onStartup.addListener(() => {
   chrome.action.setBadgeText({ text: "" });
   updateContextMenus();
 });
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "update-menus") {
     updateContextMenus();
+    return;
+  }
+  if (message?.type === "copy-format") {
+    // Copy tab in the popup: copy the active tab in the chosen format.
+    (async () => {
+      try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!tab) {
+          sendResponse({ ok: false });
+          return;
+        }
+        sendResponse({ ok: await performCopy(tab, message.formatId) });
+      } catch (err) {
+        onExecuteScriptError(err);
+        sendResponse({ ok: false });
+      }
+    })();
+    return true;
   }
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab) return;
-  const settings = await chrome.storage.sync.get(escapeKeys);
-  const { text, html } = formatLink(info.menuItemId, tab.title, tab.url, settings);
-  if (text === null) return;
   try {
-    await copyToClipboard(tab, text, html);
-    showCopiedBadge();
+    await performCopy(tab, info.menuItemId);
+  } catch (err) {
+    onExecuteScriptError(err);
+  }
+});
+
+// Keyboard shortcut: copy the active tab in the primary format chosen
+// in the popup's Settings tab. The key itself is assigned on the
+// browser's shortcut settings page (chrome://extensions/shortcuts).
+chrome.commands.onCommand.addListener(async (command) => {
+  if (command !== "copy-primary") return;
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab) return;
+  const stored = await chrome.storage.sync.get(["primaryFormat", "customFormats"]);
+  let formatId = stored.primaryFormat ?? "chkTitleURL";
+  // A custom format that was cleared can no longer be the primary one.
+  if (formatId.startsWith("custom")) {
+    const custom = (stored.customFormats ?? []).find((c) => c.id === formatId);
+    if (!isCustomDefined(custom)) {
+      formatId = "chkTitleURL";
+    }
+  }
+  try {
+    await performCopy(tab, formatId);
   } catch (err) {
     onExecuteScriptError(err);
   }

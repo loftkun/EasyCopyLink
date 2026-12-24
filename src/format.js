@@ -120,6 +120,40 @@ export function formatLink(formatKey, rawTitle, rawUrl, options = {}) {
   }
 }
 
+// ---- Custom formats (v1.5) ----
+// A custom format is { id, name, template, visible }. The template is a
+// plain string where {title} and {url} are substituted; there is no
+// other syntax, and the HTML / Markdown escape settings do not apply
+// (the template is the user's own intent). Slots are fixed so the
+// context menu stays short: at most MAX_CUSTOM_FORMATS entries.
+export const MAX_CUSTOM_FORMATS = 3;
+
+export const customPresets = [
+  { id: "scrapbox", template: "[{title} {url}]" },
+  { id: "oneline", template: "{title} {url}" },
+  { id: "tab", template: "{title}\t{url}" },
+];
+
+export function applyTemplate(template, rawTitle, rawUrl) {
+  const title = normalizeTitle(rawTitle);
+  const url = String(rawUrl ?? "");
+  return String(template ?? "")
+    .replace(/\{title\}/g, () => title)
+    .replace(/\{url\}/g, () => url);
+}
+
+// A custom format counts as defined when its template is not blank.
+export function isCustomDefined(custom) {
+  return !!custom && String(custom.template ?? "").trim() !== "";
+}
+
+export function formatCustom(custom, rawTitle, rawUrl) {
+  if (!isCustomDefined(custom)) {
+    return { text: null, html: null };
+  }
+  return { text: applyTemplate(custom.template, rawTitle, rawUrl), html: null };
+}
+
 export const menuDefinition = [
   { key: "chkTitle", title: "Title" },
   { key: "chkURL", title: "URL" },
